@@ -134,23 +134,28 @@ describe("rate limits, which live in prose", () => {
 
 describe("scopes", () => {
   test("a new required scope on a shipped command is breaking", () => {
-    const report = diff(spec({}), spec({ dnsScopes: '\n - <a href="#scopes/dnsrecords:admin">dnsrecords:admin</a>' }));
+    const report = diff(
+      spec({}),
+      spec({ dnsScopes: '\n - <a href="#scopes/dnsrecords:admin">dnsrecords:admin</a>' }),
+    );
     const change = report.changes.find((c) => c.kind === "scope-added");
     expect(change?.severity).toBe("breaking");
     expect(change?.commands).toContain("dns list");
   });
 
   test("parses scopes out of the description markup", () => {
-    expect(parseScopes('<a href="#scopes/domains:read">x</a> <a href="#scopes/domains:write">y</a>')).toEqual([
-      "domains:read",
-      "domains:write",
-    ]);
+    expect(parseScopes('<a href="#scopes/domains:read">x</a> <a href="#scopes/domains:write">y</a>')).toEqual(
+      ["domains:read", "domains:write"],
+    );
   });
 });
 
 describe("enums", () => {
   test("a new value is a warning: our switch may not handle it", () => {
-    const report = diff(spec({}), spec({ lifecycleEnum: ["registered", "grace1", "redemption", "quarantine"] }));
+    const report = diff(
+      spec({}),
+      spec({ lifecycleEnum: ["registered", "grace1", "redemption", "quarantine"] }),
+    );
     const change = report.changes.find((c) => c.kind === "enum-extended");
     expect(change?.severity).toBe("warning");
     expect(change?.detail).toContain("quarantine");
@@ -173,7 +178,11 @@ describe("grouping", () => {
   test("breaking changes sort ahead of warnings and info", () => {
     const report = diff(
       spec({}),
-      spec({ autorenewRequired: ["isEnabled", "reason"], extraPath: true, lifecycleEnum: ["registered", "grace1", "redemption", "new"] }),
+      spec({
+        autorenewRequired: ["isEnabled", "reason"],
+        extraPath: true,
+        lifecycleEnum: ["registered", "grace1", "redemption", "new"],
+      }),
     );
     expect(report.changes[0]?.severity).toBe("breaking");
     expect(report.changes.at(-1)?.severity).toBe("info");

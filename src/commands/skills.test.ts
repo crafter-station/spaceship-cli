@@ -52,7 +52,10 @@ describe("bundled skills", () => {
         ...[...content.matchAll(/^\s*spaceship ([^\n|]+)$/gm)].map((m) => m[1] ?? ""),
       ];
       for (const raw of candidates) {
-        const parts = raw.trim().split(/\s+/).filter((p) => !p.startsWith("-") && !p.startsWith("<"));
+        const parts = raw
+          .trim()
+          .split(/\s+/)
+          .filter((p) => !p.startsWith("-") && !p.startsWith("<"));
         if (parts.length === 0) continue;
         const matched = [3, 2, 1].some((take) => known.has(parts.slice(0, take).join(" ")));
         if (!matched) phantom.push(`${name}: ${parts.join(" ")}`);
@@ -98,7 +101,10 @@ describe("the discovery stub", () => {
     ]);
     const phantom: string[] = [];
     for (const match of stub.matchAll(/`spaceship ([^`]+)`/g)) {
-      const parts = (match[1] ?? "").trim().split(/\s+/).filter((p) => !p.startsWith("-") && !p.startsWith("<"));
+      const parts = (match[1] ?? "")
+        .trim()
+        .split(/\s+/)
+        .filter((p) => !p.startsWith("-") && !p.startsWith("<"));
       if (parts.length === 0) continue;
       if (![3, 2, 1].some((take) => known.has(parts.slice(0, take).join(" ")))) {
         phantom.push(parts.join(" "));
@@ -118,9 +124,9 @@ describe("version", () => {
     // This shipped as 0.1.0 through two releases: the banner read a constant
     // nobody bumped. It is generated now, and this fails if that regresses.
     const { VERSION } = await import("../version.generated.js");
-    const manifest = JSON.parse(
-      readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-    ) as { version: string };
+    const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
+      version: string;
+    };
     expect(VERSION).toBe(manifest.version);
   });
 });

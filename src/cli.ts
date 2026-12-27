@@ -35,15 +35,17 @@ function helpText(): string {
     groups.set(noun, bucket);
   }
 
-  const lines = [
-    `${dim("USAGE")}`,
-    `  ${NAME} <noun> <verb> [args] [flags]`,
-    "",
-    `${dim("COMMANDS")}`,
-  ];
+  const lines = [`${dim("USAGE")}`, `  ${NAME} <noun> <verb> [args] [flags]`, "", `${dim("COMMANDS")}`];
 
   for (const [noun, commands] of groups) {
-    lines.push(`  ${bold(noun.padEnd(10))} ${muted(commands.map((c) => c.split(" ").slice(1).join(" ")).filter(Boolean).join(", "))}`);
+    lines.push(
+      `  ${bold(noun.padEnd(10))} ${muted(
+        commands
+          .map((c) => c.split(" ").slice(1).join(" "))
+          .filter(Boolean)
+          .join(", "),
+      )}`,
+    );
   }
 
   lines.push(
@@ -124,7 +126,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<Exit
     if (positional[0] === "skills") {
       const sub = positional[1];
       if (sub === undefined || sub === "list") return skillsList({ ...ctx, command: "skills list" });
-      if (sub === "get") return skillsGet({ ...ctx, command: "skills get" }, positional.slice(2), parsed.json === true);
+      if (sub === "get")
+        return skillsGet({ ...ctx, command: "skills get" }, positional.slice(2), parsed.json === true);
       if (sub === "path") return skillsPath({ ...ctx, command: "skills path" });
       throw new AppError("usage", {
         name: "UnknownCommand",
@@ -134,10 +137,13 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<Exit
     }
 
     if (positional[0] === "doctor") {
-      return await doctor({ ...ctx, command: "doctor" }, {
-        url: typeof parsed.url === "string" ? parsed.url : undefined,
-        profile,
-      });
+      return await doctor(
+        { ...ctx, command: "doctor" },
+        {
+          url: typeof parsed.url === "string" ? parsed.url : undefined,
+          profile,
+        },
+      );
     }
 
     // The spec commands need no credentials: the document is public.
@@ -271,7 +277,10 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<Exit
       name: "UnknownCommand",
       human: `Unknown command: ${command}`,
       hint: known.some((c) => c.startsWith(positional[0] ?? ""))
-        ? `Did you mean one of: ${known.filter((c) => c.startsWith(positional[0] ?? "")).slice(0, 4).join(", ")}?`
+        ? `Did you mean one of: ${known
+            .filter((c) => c.startsWith(positional[0] ?? ""))
+            .slice(0, 4)
+            .join(", ")}?`
         : `Run \`${NAME} schema\` to see every command.`,
     });
   } catch (error) {

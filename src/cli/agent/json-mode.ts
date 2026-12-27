@@ -21,12 +21,7 @@
 //   });
 
 import pc from "picocolors";
-import {
-  type EmitOptions,
-  type OutputMode,
-  detectMode,
-  shouldColor,
-} from "../platform/detect.js";
+import { type EmitOptions, type OutputMode, detectMode, shouldColor } from "../platform/detect.js";
 
 // Re-export so consumers can import everything from json-mode
 export { type EmitOptions, type OutputMode as Mode, detectMode, shouldColor };

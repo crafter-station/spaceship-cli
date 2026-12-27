@@ -47,12 +47,15 @@ const field = (label: string, value: string): void => {
 };
 
 /** A currency amount is money; it reads wrong without its unit attached. */
-const money = (amount: number, currency = "USD"): string =>
-  `${amount.toFixed(2)} ${currency}`;
+const money = (amount: number, currency = "USD"): string => `${amount.toFixed(2)} ${currency}`;
 
 // ---------------------------------------------------------------- domains get
 
-export async function domainsGet(ctx: EmitContext, client: SpaceshipClient, domain?: string): Promise<ExitCode> {
+export async function domainsGet(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  domain?: string,
+): Promise<ExitCode> {
   const name = required(domain, "a domain name", "spaceship domains get example.com");
   const { data, rateLimit } = await client.get<DomainInfo>(`/v1/domains/${encodeURIComponent(name)}`);
 
@@ -68,19 +71,30 @@ export async function domainsGet(ctx: EmitContext, client: SpaceshipClient, doma
         { command: `spaceship dns list ${data.name}`, reason: "See the DNS records on this domain" },
         ...(data.autoRenew
           ? []
-          : [{ command: `spaceship domains autorenew ${data.name} --on --apply`, reason: "Auto-renew is off" }]),
+          : [
+              {
+                command: `spaceship domains autorenew ${data.name} --on --apply`,
+                reason: "Auto-renew is off",
+              },
+            ]),
       ],
     },
     (d) => {
       line(`\n${bold(d.unicodeName)}${d.unicodeName === d.name ? "" : muted(` (${d.name})`)}\n`);
-      field("expires", paintUrgency(urgencyOf(days), `${d.expirationDate.slice(0, 10)} — ${expiryPhrase(days)}`));
+      field(
+        "expires",
+        paintUrgency(urgencyOf(days), `${d.expirationDate.slice(0, 10)} — ${expiryPhrase(days)}`),
+      );
       field("auto-renew", d.autoRenew ? ok("on") : warn("off"));
       field("status", d.lifecycleStatus === "registered" ? muted("registered") : warn(d.lifecycleStatus));
       field("transfer", locked ? muted("locked") : warn("unlocked"));
       field("privacy", d.privacyProtection.level);
       field("registered", d.registrationDate.slice(0, 10));
       if (d.isPremium) field("premium", warn("yes"));
-      field("nameservers", d.nameservers.hosts.length > 0 ? d.nameservers.hosts.join("\n" + " ".repeat(17)) : muted("none"));
+      field(
+        "nameservers",
+        d.nameservers.hosts.length > 0 ? d.nameservers.hosts.join("\n" + " ".repeat(17)) : muted("none"),
+      );
       if (d.suspensions.length > 0) {
         field("suspensions", danger(d.suspensions.map((s) => s.type ?? "unknown").join(", ")));
       }
@@ -91,7 +105,11 @@ export async function domainsGet(ctx: EmitContext, client: SpaceshipClient, doma
 
 // ------------------------------------------------------------- domains check
 
-export async function domainsCheck(ctx: EmitContext, client: SpaceshipClient, names: string[]): Promise<ExitCode> {
+export async function domainsCheck(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  names: string[],
+): Promise<ExitCode> {
   if (names.length === 0) {
     throw new AppError("usage", {
       name: "MissingArgument",
@@ -125,7 +143,12 @@ export async function domainsCheck(ctx: EmitContext, client: SpaceshipClient, na
     { checked: results.length, available: available.length, results },
     {
       nextSteps: available[0]
-        ? [{ command: `spaceship domains register ${available[0].domain} --apply`, reason: "Register the first available name" }]
+        ? [
+            {
+              command: `spaceship domains register ${available[0].domain} --apply`,
+              reason: "Register the first available name",
+            },
+          ]
         : [],
     },
     (data) => {
@@ -135,13 +158,19 @@ export async function domainsCheck(ctx: EmitContext, client: SpaceshipClient, na
         {
           header: "status",
           render: (r) =>
-            r.result === "available" ? ok("available") : r.result === "taken" ? muted("taken") : warn(r.result),
+            r.result === "available"
+              ? ok("available")
+              : r.result === "taken"
+                ? muted("taken")
+                : warn(r.result),
         },
         {
           header: "price",
           align: "right",
           render: (r) => {
-            const price = r.premiumPricing.find((p) => p.operation.toLowerCase().includes("regist")) ?? r.premiumPricing[0];
+            const price =
+              r.premiumPricing.find((p) => p.operation.toLowerCase().includes("regist")) ??
+              r.premiumPricing[0];
             return price ? warn(money(price.price, price.currency)) : "";
           },
         },
@@ -183,13 +212,15 @@ export async function dnsList(ctx: EmitContext, client: SpaceshipClient, domain?
   const { data, rateLimit } = await allDnsRecords(client, name);
 
   /** The value column differs per record type; this keeps one readable column. */
-  const valueOf = (r: DnsRecord): string =>
-    r.address ?? r.cname ?? r.exchange ?? r.value ?? r.target ?? "";
+  const valueOf = (r: DnsRecord): string => r.address ?? r.cname ?? r.exchange ?? r.value ?? r.target ?? "";
 
   return emitResult(
     ctx,
     { domain: name, total: data.total, records: data.items },
-    { rateLimit, nextSteps: [{ command: `spaceship dns set ${name} --apply`, reason: "Add or update a record" }] },
+    {
+      rateLimit,
+      nextSteps: [{ command: `spaceship dns set ${name} --apply`, reason: "Add or update a record" }],
+    },
     (result) => {
       if (result.records.length === 0) {
         line(`\n${muted("No DNS records on this domain.")}\n`);
@@ -261,21 +292,32 @@ export async function nsGet(
 
 // ------------------------------------------------------------- transfer reads
 
-export async function transferStatus(ctx: EmitContext, client: SpaceshipClient, domain?: string): Promise<ExitCode> {
+export async function transferStatus(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  domain?: string,
+): Promise<ExitCode> {
   const name = required(domain, "a domain name", "spaceship transfer status example.com");
   const { data, rateLimit } = await client.get<TransferInfo>(
     `/v1/domains/${encodeURIComponent(name)}/transfer`,
   );
   return emitResult(ctx, data, { rateLimit }, (t) => {
     line(`\n${bold(name)}\n`);
-    field("status", t.status === "completed" ? ok(t.status) : t.status === "cancelled" ? danger(t.status) : warn(t.status));
+    field(
+      "status",
+      t.status === "completed" ? ok(t.status) : t.status === "cancelled" ? danger(t.status) : warn(t.status),
+    );
     field("started", t.startedAt.slice(0, 10));
     if (t.finishedAt) field("finished", t.finishedAt.slice(0, 10));
     line("");
   });
 }
 
-export async function transferAuthCode(ctx: EmitContext, client: SpaceshipClient, domain?: string): Promise<ExitCode> {
+export async function transferAuthCode(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  domain?: string,
+): Promise<ExitCode> {
   const name = required(domain, "a domain name", "spaceship transfer auth-code example.com");
   const { data, rateLimit } = await client.get<AuthCode>(
     `/v1/domains/${encodeURIComponent(name)}/transfer/auth-code`,
@@ -301,7 +343,11 @@ export async function contactsGet(ctx: EmitContext, client: SpaceshipClient, id?
   });
 }
 
-export async function contactsAttrsGet(ctx: EmitContext, client: SpaceshipClient, id?: string): Promise<ExitCode> {
+export async function contactsAttrsGet(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  id?: string,
+): Promise<ExitCode> {
   const contact = required(id, "a contact id", "spaceship contacts attrs-get 1ZdMXpapqp9sle5dl8BlppTJXAzf8");
   const { data, rateLimit } = await client.get<Contact>(
     `/v1/contacts/attributes/${encodeURIComponent(contact)}`,
@@ -325,7 +371,10 @@ export async function opsGet(ctx: EmitContext, client: SpaceshipClient, id?: str
   );
   return emitResult(ctx, data, { rateLimit }, (o) => {
     line(`\n${bold(o.type)}\n`);
-    field("status", o.status === "success" ? ok(o.status) : o.status === "failed" ? danger(o.status) : warn(o.status));
+    field(
+      "status",
+      o.status === "success" ? ok(o.status) : o.status === "failed" ? danger(o.status) : warn(o.status),
+    );
     field("created", o.createdAt);
     field("updated", o.modifiedAt);
     if (o.details !== undefined && o.details !== null) field("details", JSON.stringify(o.details));
@@ -366,7 +415,11 @@ export async function marketList(ctx: EmitContext, client: SpaceshipClient): Pro
   });
 }
 
-export async function marketGet(ctx: EmitContext, client: SpaceshipClient, domain?: string): Promise<ExitCode> {
+export async function marketGet(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  domain?: string,
+): Promise<ExitCode> {
   const name = required(domain, "a domain name", "spaceship market get example.com");
   const { data, rateLimit } = await client.get<SellerHubDomain>(
     `/v1/sellerhub/domains/${encodeURIComponent(name)}`,
@@ -375,8 +428,10 @@ export async function marketGet(ctx: EmitContext, client: SpaceshipClient, domai
     line(`\n${bold(d.unicodeName)}\n`);
     field("status", d.status);
     if (d.displayName) field("display name", d.displayName);
-    if (d.binPrice !== undefined) field("buy now", d.binPriceEnabled ? money(d.binPrice) : muted(`${money(d.binPrice)} (off)`));
-    if (d.minPrice !== undefined) field("minimum", d.minPriceEnabled ? money(d.minPrice) : muted(`${money(d.minPrice)} (off)`));
+    if (d.binPrice !== undefined)
+      field("buy now", d.binPriceEnabled ? money(d.binPrice) : muted(`${money(d.binPrice)} (off)`));
+    if (d.minPrice !== undefined)
+      field("minimum", d.minPriceEnabled ? money(d.minPrice) : muted(`${money(d.minPrice)} (off)`));
     if (d.description) field("description", d.description);
     line("");
   });
@@ -390,29 +445,37 @@ export async function marketSold(ctx: EmitContext, client: SpaceshipClient): Pro
   const items = data.items ?? [];
   const revenue = items.reduce((sum, d) => sum + d.payout, 0);
 
-  return emitResult(ctx, { total: data.total, payoutTotal: revenue, sold: items }, { rateLimit }, (result) => {
-    if (result.sold.length === 0) {
-      line(`\n${muted("No sales yet.")}\n`);
-      return;
-    }
-    line("");
-    for (const row of table(result.sold, [
-      { header: "domain", render: (d) => bold(d.unicodeName), max: 34 },
-      { header: "sold", render: (d) => dim(d.saleDateTime.slice(0, 10)) },
-      { header: "price", align: "right", render: (d) => money(d.salePrice) },
-      { header: "payout", align: "right", render: (d) => ok(money(d.payout)) },
-    ])) {
-      line(row);
-    }
-    line(`\n${dim("total payout")}  ${bold(money(result.payoutTotal))}\n`);
-  });
+  return emitResult(
+    ctx,
+    { total: data.total, payoutTotal: revenue, sold: items },
+    { rateLimit },
+    (result) => {
+      if (result.sold.length === 0) {
+        line(`\n${muted("No sales yet.")}\n`);
+        return;
+      }
+      line("");
+      for (const row of table(result.sold, [
+        { header: "domain", render: (d) => bold(d.unicodeName), max: 34 },
+        { header: "sold", render: (d) => dim(d.saleDateTime.slice(0, 10)) },
+        { header: "price", align: "right", render: (d) => money(d.salePrice) },
+        { header: "payout", align: "right", render: (d) => ok(money(d.payout)) },
+      ])) {
+        line(row);
+      }
+      line(`\n${dim("total payout")}  ${bold(money(result.payoutTotal))}\n`);
+    },
+  );
 }
 
 export async function marketSafepayList(ctx: EmitContext, client: SpaceshipClient): Promise<ExitCode> {
-  const { data, rateLimit } = await client.get<Paged<SafePayTransaction>>("/v1/sellerhub/safepay-transactions", {
-    take: PAGE_SIZE,
-    skip: 0,
-  });
+  const { data, rateLimit } = await client.get<Paged<SafePayTransaction>>(
+    "/v1/sellerhub/safepay-transactions",
+    {
+      take: PAGE_SIZE,
+      skip: 0,
+    },
+  );
   const items = data.items ?? [];
   return emitResult(ctx, { total: data.total, transactions: items }, { rateLimit }, (result) => {
     if (result.transactions.length === 0) {
@@ -432,7 +495,11 @@ export async function marketSafepayList(ctx: EmitContext, client: SpaceshipClien
   });
 }
 
-export async function marketSafepayGet(ctx: EmitContext, client: SpaceshipClient, id?: string): Promise<ExitCode> {
+export async function marketSafepayGet(
+  ctx: EmitContext,
+  client: SpaceshipClient,
+  id?: string,
+): Promise<ExitCode> {
   const transaction = required(id, "a transaction id", "spaceship market safepay get tx_123");
   const { data, rateLimit } = await client.get<SafePayTransaction>(
     `/v1/sellerhub/safepay-transactions/${encodeURIComponent(transaction)}`,
@@ -476,7 +543,12 @@ export async function appList(ctx: EmitContext, client: SpaceshipClient): Promis
       {
         header: "running",
         // scale is null while the desired state is unknown, which is not "stopped".
-        render: (a) => (a.scale === null || a.scale === undefined ? muted("unknown") : a.scale > 0 ? ok("yes") : muted("no")),
+        render: (a) =>
+          a.scale === null || a.scale === undefined
+            ? muted("unknown")
+            : a.scale > 0
+              ? ok("yes")
+              : muted("no"),
       },
       { header: "status", render: (a) => (a.status ? muted(a.status) : "") },
     ])) {
@@ -496,7 +568,10 @@ export async function appGet(ctx: EmitContext, client: SpaceshipClient, id?: str
     field("id", a.id);
     if (a.status) field("status", a.status);
     if (a.buildStatus) field("build", a.buildStatus);
-    field("running", a.scale === null || a.scale === undefined ? muted("unknown") : a.scale > 0 ? ok("yes") : muted("no"));
+    field(
+      "running",
+      a.scale === null || a.scale === undefined ? muted("unknown") : a.scale > 0 ? ok("yes") : muted("no"),
+    );
     if (a.domain) field("domain", a.domain);
     if (a.repository) field("repository", a.repository);
     line("");

@@ -38,10 +38,7 @@ export type PromptSecretOptions = {
  * Resolves with the entered string, or null when stdin is not a TTY.
  * Rejects when the user presses Ctrl-C.
  */
-export function promptSecret(
-  label: string,
-  options: PromptSecretOptions = {},
-): Promise<string | null> {
+export function promptSecret(label: string, options: PromptSecretOptions = {}): Promise<string | null> {
   const mask = options.mask ?? "•";
 
   if (!stdin.isTTY || typeof stdin.setRawMode !== "function") {

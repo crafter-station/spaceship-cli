@@ -43,7 +43,13 @@ describe("dns record bodies", () => {
 
   test("delete sends the record's value fields, without group or ttl", () => {
     const records: DnsRecord[] = [
-      { type: "CNAME", name: "craft-ones", cname: "c93c9b0e3fb22f5b.vercel-dns-016.com", ttl: 1800, group: { type: "custom" } },
+      {
+        type: "CNAME",
+        name: "craft-ones",
+        cname: "c93c9b0e3fb22f5b.vercel-dns-016.com",
+        ttl: 1800,
+        group: { type: "custom" },
+      },
       { type: "A", name: "craft-ones", address: "1.2.3.4", group: { type: "custom" } },
     ];
     const { item } = deleteItemFor(records, "crafter.run", "CNAME", "craft-ones");
@@ -56,7 +62,11 @@ describe("dns record bodies", () => {
       { type: "TXT", name: "@", value: "b" },
     ];
     expect(() => deleteItemFor(records, "crafter.run", "TXT", "@")).toThrow("2 TXT records");
-    expect(deleteItemFor(records, "crafter.run", "TXT", "@", "b").item).toEqual({ type: "TXT", name: "@", value: "b" });
+    expect(deleteItemFor(records, "crafter.run", "TXT", "@", "b").item).toEqual({
+      type: "TXT",
+      name: "@",
+      value: "b",
+    });
     expect(() => deleteItemFor(records, "crafter.run", "TXT", "www")).toThrow("No TXT record");
   });
 });

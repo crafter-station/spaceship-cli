@@ -20,7 +20,9 @@ const line = (text: string): void => {
 };
 
 const mask = (value: string): string =>
-  value.length <= 8 ? "•".repeat(value.length) : `${value.slice(0, 4)}${"•".repeat(Math.min(value.length - 8, 12))}${value.slice(-4)}`;
+  value.length <= 8
+    ? "•".repeat(value.length)
+    : `${value.slice(0, 4)}${"•".repeat(Math.min(value.length - 8, 12))}${value.slice(-4)}`;
 
 /** Names the variable rather than "environment", since that is what the user would unset. */
 const origin = (source: CredentialSource | null, variable: string): string =>
@@ -37,7 +39,10 @@ export async function doctor(
 
   const result = await runDoctor([
     async (): Promise<DoctorCheck> => {
-      const chosen = profile.source === "default" ? profile.name : `${profile.name} (${describeProfileSource(profile.source)})`;
+      const chosen =
+        profile.source === "default"
+          ? profile.name
+          : `${profile.name} (${describeProfileSource(profile.source)})`;
       // A stored profile that the environment out-ranks is the setup most
       // likely to surprise, so the row says which one actually applies.
       const overridden = apiKey && accountLabel(resolved) === "environment" && profile.source !== "default";
@@ -66,7 +71,10 @@ export async function doctor(
         return { name: "credentials work", ok: false, detail: "skipped, nothing to test" };
       }
       try {
-        const client = new SpaceshipClient({ apiKey, apiSecret }, clientOptions(args.url ? { SPACESHIP_API_URL: args.url } as NodeJS.ProcessEnv : undefined));
+        const client = new SpaceshipClient(
+          { apiKey, apiSecret },
+          clientOptions(args.url ? ({ SPACESHIP_API_URL: args.url } as NodeJS.ProcessEnv) : undefined),
+        );
         const verified = await verifyCredentials(client);
         if (verified.scoped) {
           // Authenticated, just not allowed to list domains: a key issued for

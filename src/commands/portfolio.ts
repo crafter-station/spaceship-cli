@@ -36,7 +36,12 @@ export async function portfolioLint(
     { ...report, requestsUsed: requests },
     {
       nextSteps: report.findings[0]?.fix
-        ? [{ command: report.findings[0].fix, reason: `Address the most severe finding on ${report.findings[0].domain}` }]
+        ? [
+            {
+              command: report.findings[0].fix,
+              reason: `Address the most severe finding on ${report.findings[0].domain}`,
+            },
+          ]
         : [],
     },
     (result) => {
@@ -56,9 +61,7 @@ export async function portfolioLint(
 
       // One severity column width for the whole report, so the blocks line up
       // and the header is printed once rather than once per domain.
-      const severityWidth = Math.max(
-        ...result.findings.map((f) => LABEL[f.severity].length),
-      );
+      const severityWidth = Math.max(...result.findings.map((f) => LABEL[f.severity].length));
 
       line("");
       for (const [domain, findings] of byDomain) {

@@ -3,8 +3,7 @@ import { lintPortfolio, RULES } from "./rules.js";
 import type { DomainInfo } from "../types.js";
 
 const NOW = new Date("2026-08-18T00:00:00Z");
-const inDays = (days: number): string =>
-  new Date(NOW.getTime() + days * 86_400_000).toISOString();
+const inDays = (days: number): string => new Date(NOW.getTime() + days * 86_400_000).toISOString();
 
 function domain(overrides: Partial<DomainInfo> = {}): DomainInfo {
   return {
@@ -128,9 +127,9 @@ describe("no-nameservers", () => {
   });
 
   test("stays silent while the domain is still being created", () => {
-    expect(
-      rulesFired(domain({ nameservers: { hosts: [] }, lifecycleStatus: "creating" })),
-    ).not.toContain("no-nameservers");
+    expect(rulesFired(domain({ nameservers: { hosts: [] }, lifecycleStatus: "creating" }))).not.toContain(
+      "no-nameservers",
+    );
   });
 });
 
@@ -152,7 +151,11 @@ describe("report shape", () => {
   test("sorts critical findings before warnings and notices", () => {
     const report = lintPortfolio(
       [
-        domain({ name: "a.com", unicodeName: "a.com", privacyProtection: { level: "public", contactForm: false } }),
+        domain({
+          name: "a.com",
+          unicodeName: "a.com",
+          privacyProtection: { level: "public", contactForm: false },
+        }),
         domain({ name: "b.com", unicodeName: "b.com", lifecycleStatus: "redemption" }),
       ],
       { now: NOW },

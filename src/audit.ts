@@ -27,9 +27,7 @@ export function assertWritesAllowed(): void {
   // code. A caller needs to tell "refused on purpose" from "the CLI broke".
   throw new AppError("killswitch", {
     name: "KillswitchOn",
-    human: state.reason
-      ? `Writes are frozen: ${state.reason}`
-      : "Writes are frozen by the killswitch.",
+    human: state.reason ? `Writes are frozen: ${state.reason}` : "Writes are frozen by the killswitch.",
     hint: `Remove ${paths().home}/KILLSWITCH to resume. Reads and --dry-run still work.`,
   });
 }

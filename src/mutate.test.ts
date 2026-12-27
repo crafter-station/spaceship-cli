@@ -120,9 +120,7 @@ describe("the account a write hits", () => {
 
   test("both receipts record it", async () => {
     const { client: api } = client(() => okResponse());
-    await capture(() =>
-      runMutation({ ...ctx, account: "work" }, api, { apply: true, yes: true }, mutation),
-    );
+    await capture(() => runMutation({ ...ctx, account: "work" }, api, { apply: true, yes: true }, mutation));
     expect(auditRecords().map((r) => r.profile)).toEqual(["work", "work"]);
   });
 });

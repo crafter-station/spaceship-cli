@@ -24,9 +24,7 @@ export type DoctorResult = { ok: boolean; checks: DoctorCheck[] };
  * Runs checks sequentially. Each check is isolated — a thrown error is
  * caught and recorded as a failed check so the rest still run.
  */
-export async function runDoctor(
-  checks: Array<() => Promise<DoctorCheck>>,
-): Promise<DoctorResult> {
+export async function runDoctor(checks: Array<() => Promise<DoctorCheck>>): Promise<DoctorResult> {
   const results: DoctorCheck[] = [];
 
   for (const check of checks) {

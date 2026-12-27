@@ -183,8 +183,7 @@ export function lintPortfolio(
   }
 
   findings.sort(
-    (a, b) =>
-      SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.domain.localeCompare(b.domain),
+    (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.domain.localeCompare(b.domain),
   );
 
   const counts: Record<Severity, number> = { critical: 0, warning: 0, notice: 0 };

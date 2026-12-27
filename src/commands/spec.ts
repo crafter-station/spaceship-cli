@@ -96,10 +96,7 @@ const paint: Record<Severity, (t: string) => string> = {
   info: muted,
 };
 
-export async function specDiff(
-  ctx: EmitContext,
-  args: { url?: string } = {},
-): Promise<ExitCode> {
+export async function specDiff(ctx: EmitContext, args: { url?: string } = {}): Promise<ExitCode> {
   const snapshot = normalize(readSnapshot());
   const fetched = await fetchSpec({ url: args.url });
   const live = normalize(fetched.spec);
@@ -117,7 +114,12 @@ export async function specDiff(
     },
     {
       nextSteps: report.changed
-        ? [{ command: "spaceship spec snapshot", reason: "Record the new surface once the changes are handled" }]
+        ? [
+            {
+              command: "spaceship spec snapshot",
+              reason: "Record the new surface once the changes are handled",
+            },
+          ]
         : [],
     },
     (result) => {

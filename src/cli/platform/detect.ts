@@ -35,11 +35,11 @@ export function isWsl(): boolean {
 export function isCi(): boolean {
   return Boolean(
     process.env.CI ||
-      process.env.CONTINUOUS_INTEGRATION ||
-      process.env.GITHUB_ACTIONS ||
-      process.env.GITLAB_CI ||
-      process.env.CIRCLECI ||
-      process.env.BUILDKITE,
+    process.env.CONTINUOUS_INTEGRATION ||
+    process.env.GITHUB_ACTIONS ||
+    process.env.GITLAB_CI ||
+    process.env.CIRCLECI ||
+    process.env.BUILDKITE,
   );
 }
 

@@ -41,7 +41,12 @@ const coveredOperations = (): Map<string, string[]> => {
 };
 
 const sameRateLimit = (a: RateLimit | null, b: RateLimit | null): boolean =>
-  a === b || (a !== null && b !== null && a.limit === b.limit && a.scope === b.scope && a.windowSeconds === b.windowSeconds);
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a.limit === b.limit &&
+    a.scope === b.scope &&
+    a.windowSeconds === b.windowSeconds);
 
 const describeRateLimit = (limit: RateLimit | null): string =>
   limit === null ? "undocumented" : `${limit.limit} per ${limit.scope} / ${limit.windowSeconds}s`;
@@ -83,7 +88,8 @@ function diffOperation(
     const lowered =
       before.rateLimit !== null &&
       after.rateLimit !== null &&
-      after.rateLimit.limit / after.rateLimit.windowSeconds < before.rateLimit.limit / before.rateLimit.windowSeconds;
+      after.rateLimit.limit / after.rateLimit.windowSeconds <
+        before.rateLimit.limit / before.rateLimit.windowSeconds;
     changes.push({
       // A lowered limit changes runtime behaviour without changing a type, so
       // it is the kind of drift a schema-only differ misses entirely.

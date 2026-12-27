@@ -24,7 +24,7 @@ for (const name of readdirSync(SKILLS_DIR).sort()) {
   const path = join(SKILLS_DIR, name, "SKILL.md");
   if (!existsSync(path)) continue;
   const content = readFileSync(path, "utf8");
-  const frontmatter = content.startsWith("---") ? content.split("---")[1] ?? "" : "";
+  const frontmatter = content.startsWith("---") ? (content.split("---")[1] ?? "") : "";
   const match = /^description:\s*"?([\s\S]*?)"?\s*$/m.exec(frontmatter);
   const description = (match?.[1] ?? "").replace(/\s+/g, " ").trim();
   entries.push({ name, description, content });
@@ -66,4 +66,6 @@ writeFileSync(
   ].join("\n"),
 );
 
-console.error(`embedded ${entries.length} skill(s): ${entries.map((e) => e.name).join(", ")} at v${manifest.version}`);
+console.error(
+  `embedded ${entries.length} skill(s): ${entries.map((e) => e.name).join(", ")} at v${manifest.version}`,
+);

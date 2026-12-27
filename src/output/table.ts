@@ -1,4 +1,11 @@
-import { dim, muted, padVisible, padStartVisible, visibleWidth, truncateVisible } from "../cli/platform/style.js";
+import {
+  dim,
+  muted,
+  padVisible,
+  padStartVisible,
+  visibleWidth,
+  truncateVisible,
+} from "../cli/platform/style.js";
 
 export type Alignment = "left" | "right";
 
@@ -31,24 +38,27 @@ export function table<T>(rows: T[], columns: Column<T>[], options: { widths?: nu
     .map((column, index) => ({ column, index }))
     .filter(({ index }) => cells.some((row) => visibleWidth(row[index] ?? "") > 0));
 
-  const widths = options.widths ?? populated.map(({ column, index }) =>
-    Math.max(
-      visibleWidth(column.header),
-      ...cells.map((row) => visibleWidth(row[index] ?? "")),
-    ),
-  );
+  const widths =
+    options.widths ??
+    populated.map(({ column, index }) =>
+      Math.max(visibleWidth(column.header), ...cells.map((row) => visibleWidth(row[index] ?? ""))),
+    );
 
   const pad = (text: string, width: number, align: Alignment): string =>
     align === "right" ? padStartVisible(text, width) : padVisible(text, width);
 
   const header = populated
-    .map(({ column }, position) => dim(pad(column.header.toUpperCase(), widths[position] ?? 0, column.align ?? "left")))
+    .map(({ column }, position) =>
+      dim(pad(column.header.toUpperCase(), widths[position] ?? 0, column.align ?? "left")),
+    )
     .join("  ")
     .trimEnd();
 
   const body = cells.map((row) =>
     populated
-      .map(({ column, index }, position) => pad(row[index] ?? "", widths[position] ?? 0, column.align ?? "left"))
+      .map(({ column, index }, position) =>
+        pad(row[index] ?? "", widths[position] ?? 0, column.align ?? "left"),
+      )
       .join("  ")
       .trimEnd(),
   );
@@ -77,17 +87,12 @@ export function grouped<T>(
     else bucket.push(row);
   }
 
-  const keys = options.order
-    ? options.order.filter((key) => groups.has(key))
-    : [...groups.keys()];
+  const keys = options.order ? options.order.filter((key) => groups.has(key)) : [...groups.keys()];
 
   // Widths are computed across every group so the tables line up with each
   // other instead of each block finding its own alignment.
   const shared = columns.map((column) =>
-    Math.max(
-      visibleWidth(column.header),
-      ...rows.map((row) => visibleWidth(renderCell(column, row))),
-    ),
+    Math.max(visibleWidth(column.header), ...rows.map((row) => visibleWidth(renderCell(column, row)))),
   );
 
   const lines: string[] = [];

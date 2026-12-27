@@ -17,10 +17,12 @@
   ],
   "scripts": {
     "build": "bun scripts/embed-skills.ts && bun build src/cli.ts --target=node --outdir dist --format esm",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check": "bun lint --no-script && bun fmt --no-script --check && bun check --no-script",
     "test": "bun test",
-    "lint": "biome check .",
-    "format": "biome check --write .",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "prepublishOnly": "bun run build && bun test",
     "embed": "bun scripts/embed-skills.ts"
   },

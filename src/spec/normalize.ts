@@ -48,7 +48,9 @@ export function parseRateLimit(description: string): RateLimit | null {
 }
 
 export function parseScopes(description: string): string[] {
-  return [...new Set([...description.matchAll(/#scopes\/([a-z]+:[a-z]+)/g)].map((m) => m[1] as string))].sort();
+  return [
+    ...new Set([...description.matchAll(/#scopes\/([a-z]+:[a-z]+)/g)].map((m) => m[1] as string)),
+  ].sort();
 }
 
 type SchemaNode = Record<string, unknown>;

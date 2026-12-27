@@ -93,8 +93,7 @@ export async function runDomainsList(
           header: "status",
           // grace1, grace2 and redemption are recoverable-loss states; they must
           // not read as quieter than the ordinary "ok".
-          render: (d) =>
-            d.lifecycleStatus === "registered" ? muted("ok") : danger(d.lifecycleStatus),
+          render: (d) => (d.lifecycleStatus === "registered" ? muted("ok") : danger(d.lifecycleStatus)),
         },
       ]);
 

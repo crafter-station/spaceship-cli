@@ -1,0 +1,3 @@
+[fmt]
+printWidth = 110
+ignorePatterns = ["**/*.md", "spec/**", "src/*.generated.ts", "src/registry.ts"]
