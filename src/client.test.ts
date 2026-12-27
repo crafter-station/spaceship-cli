@@ -30,7 +30,11 @@ describe("error mapping", () => {
   test("401 becomes an auth error with a hint that names the fix", async () => {
     const client = new SpaceshipClient(creds, {
       fetchImpl: async () =>
-        respond(401, { detail: "Api key or secret not provided." }, { "spaceship-error-code": "application.unauthorized" }),
+        respond(
+          401,
+          { detail: "Api key or secret not provided." },
+          { "spaceship-error-code": "application.unauthorized" },
+        ),
     });
     const error = (await client.get("/v1/domains").catch((e) => e)) as AppError;
     expect(error.code).toBe("auth.rejected");

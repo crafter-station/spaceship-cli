@@ -72,7 +72,8 @@ export async function domainsRegister(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const example = "spaceship domains register example.com --registrant <id> --years 1 --apply --confirm example.com";
+  const example =
+    "spaceship domains register example.com --registrant <id> --years 1 --apply --confirm example.com";
   const domain = need(args._[2], "a domain name", example);
   const registrant = need(
     typeof args.registrant === "string" ? args.registrant : undefined,
@@ -114,7 +115,8 @@ export async function domainsRegister(
     warning: `This charges your account for ${years} year${years === 1 ? "" : "s"} of registration. ${CONFIRM_HINT(domain)}`,
     isAsync: true,
     nextSteps: () => [{ command: `spaceship domains get ${domain}`, reason: "Confirm the registration" }],
-    render: () => line(`\n${ok("registered")}  ${bold(domain)} ${muted(`for ${years} year${years === 1 ? "" : "s"}`)}\n`),
+    render: () =>
+      line(`\n${ok("registered")}  ${bold(domain)} ${muted(`for ${years} year${years === 1 ? "" : "s"}`)}\n`),
   });
 }
 
@@ -152,7 +154,8 @@ export async function domainsRenew(
     warning: `This charges your account. ${CONFIRM_HINT(domain)}`,
     isAsync: true,
     nextSteps: () => [{ command: `spaceship domains get ${domain}`, reason: "Confirm the new expiry date" }],
-    render: () => line(`\n${ok("renewed")}  ${bold(domain)} ${muted(`for ${years} year${years === 1 ? "" : "s"}`)}\n`),
+    render: () =>
+      line(`\n${ok("renewed")}  ${bold(domain)} ${muted(`for ${years} year${years === 1 ? "" : "s"}`)}\n`),
   });
 }
 

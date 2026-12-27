@@ -51,11 +51,9 @@ export const macKeychain: Keychain = {
 
   read(account) {
     if (!onMac()) return null;
-    const result = spawnSync(
-      "security",
-      ["find-generic-password", "-s", SERVICE, "-a", account, "-w"],
-      { encoding: "utf8" },
-    );
+    const result = spawnSync("security", ["find-generic-password", "-s", SERVICE, "-a", account, "-w"], {
+      encoding: "utf8",
+    });
     if (result.status !== 0) return null;
     return result.stdout.trim() || null;
   },

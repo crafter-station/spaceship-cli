@@ -97,4 +97,3 @@ export function tailAudit(auditDir: string, n = 20): StoredRecord[] {
 
   return results;
 }
-

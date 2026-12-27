@@ -41,69 +41,69 @@
 // Depends on:
 //   - @clack/prompts (password, spinner, log, cancel, isCancel)
 
-import * as p from '@clack/prompts'
+import * as p from "@clack/prompts";
 
 export type ApiKeyWizardOptions<Identity> = {
   /** Display name of your CLI, used in prompts. e.g. "v0", "hapi", "sunat". */
-  appName: string
+  appName: string;
   /** URL or instruction where the user can get a key. Shown in the prompt. */
-  keyLocationHint: string
+  keyLocationHint: string;
   /**
    * Called with the raw key to confirm it's valid against your API. Return
    * whatever identity object your `/user` or `/me` endpoint returns. Throw
    * on failure; the thrown error message is surfaced to the user.
    */
-  validateKey: (key: string) => Promise<Identity>
+  validateKey: (key: string) => Promise<Identity>;
   /** Pick a user-facing label from the identity object (email, name, id). */
-  identityLabel: (identity: Identity) => string
+  identityLabel: (identity: Identity) => string;
   /**
    * Called once the key is validated. Typical implementations: write to a
    * TOML/JSON profile, export to an env file, push to the OS keychain.
    * Runs inside the save spinner.
    */
-  saveKey: (key: string, identity: Identity) => Promise<void>
+  saveKey: (key: string, identity: Identity) => Promise<void>;
   /**
    * Optional synchronous sanity check before the API probe. Return
    * `undefined` if the key shape is plausible, or an error string to
    * re-prompt. If omitted, any non-empty string is allowed.
    */
-  shapeHint?: (key: string) => string | undefined
+  shapeHint?: (key: string) => string | undefined;
   /** Optional minimum key length. Defaults to 10. */
-  minLength?: number
+  minLength?: number;
   /** Optional intro title shown above the prompt. Defaults to `${appName} init`. */
-  title?: string
+  title?: string;
   /** Label to show during validation. Defaults to "Validating key…". */
-  validateLabel?: string
+  validateLabel?: string;
   /** Label to show during save. Defaults to "Saving credentials…". */
-  saveLabel?: string
-}
+  saveLabel?: string;
+};
 
 export class ApiKeyWizardCancelled extends Error {
   constructor() {
-    super('User cancelled the api-key wizard')
-    this.name = 'ApiKeyWizardCancelled'
+    super("User cancelled the api-key wizard");
+    this.name = "ApiKeyWizardCancelled";
   }
 }
 
 export class ApiKeyWizardValidationFailed extends Error {
   // `cause` is a standard Error field; declare the override explicitly
   // so strict TS configs (noImplicitOverride) don't complain.
-  override readonly cause: unknown
+  override readonly cause: unknown;
   constructor(cause: unknown) {
-    super(cause instanceof Error ? cause.message : String(cause))
-    this.name = 'ApiKeyWizardValidationFailed'
-    this.cause = cause
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = "ApiKeyWizardValidationFailed";
+    this.cause = cause;
   }
 }
 
 export type ApiKeyWizardResult<Identity> = {
   /** The raw key the user entered (already validated + saved). */
-  key: string
+  key: string;
   /** The identity object returned by `validateKey`. */
-  identity: Identity
+  identity: Identity;
   /** The user-facing label derived via `identityLabel`. */
-  label: string
-}
+  label: string;
+};
 
 /**
  * Runs the interactive wizard end-to-end. Returns the saved key + identity
@@ -113,43 +113,43 @@ export type ApiKeyWizardResult<Identity> = {
 export async function runApiKeyWizard<Identity>(
   opts: ApiKeyWizardOptions<Identity>,
 ): Promise<ApiKeyWizardResult<Identity>> {
-  const minLength = opts.minLength ?? 10
-  const title = opts.title ?? `${opts.appName} init`
+  const minLength = opts.minLength ?? 10;
+  const title = opts.title ?? `${opts.appName} init`;
 
-  p.intro(title)
+  p.intro(title);
 
   const keyInput = await p.password({
     message: `Paste your ${opts.appName} API key (grab one at ${opts.keyLocationHint}):`,
-    mask: '•',
+    mask: "•",
     validate: (v) => {
-      if (!v || v.length < minLength) return 'Key looks too short.'
-      if (opts.shapeHint) return opts.shapeHint(v)
-      return undefined
+      if (!v || v.length < minLength) return "Key looks too short.";
+      if (opts.shapeHint) return opts.shapeHint(v);
+      return undefined;
     },
-  })
+  });
   if (p.isCancel(keyInput)) {
-    p.cancel('Cancelled. Nothing saved.')
-    throw new ApiKeyWizardCancelled()
+    p.cancel("Cancelled. Nothing saved.");
+    throw new ApiKeyWizardCancelled();
   }
-  const key = keyInput as string
+  const key = keyInput as string;
 
-  const validateSpin = p.spinner()
-  validateSpin.start(opts.validateLabel ?? 'Validating key…')
-  let identity: Identity
+  const validateSpin = p.spinner();
+  validateSpin.start(opts.validateLabel ?? "Validating key…");
+  let identity: Identity;
   try {
-    identity = await opts.validateKey(key)
+    identity = await opts.validateKey(key);
   } catch (err) {
-    validateSpin.stop(`Validation failed: ${err instanceof Error ? err.message : String(err)}`)
-    p.cancel('Nothing saved. Double-check the key and try again.')
-    throw new ApiKeyWizardValidationFailed(err)
+    validateSpin.stop(`Validation failed: ${err instanceof Error ? err.message : String(err)}`);
+    p.cancel("Nothing saved. Double-check the key and try again.");
+    throw new ApiKeyWizardValidationFailed(err);
   }
-  const label = opts.identityLabel(identity)
-  validateSpin.stop(`Key valid. Authenticated as ${label}.`)
+  const label = opts.identityLabel(identity);
+  validateSpin.stop(`Key valid. Authenticated as ${label}.`);
 
-  const saveSpin = p.spinner()
-  saveSpin.start(opts.saveLabel ?? 'Saving credentials…')
-  await opts.saveKey(key, identity)
-  saveSpin.stop('Credentials saved.')
+  const saveSpin = p.spinner();
+  saveSpin.start(opts.saveLabel ?? "Saving credentials…");
+  await opts.saveKey(key, identity);
+  saveSpin.stop("Credentials saved.");
 
-  return { key, identity, label }
+  return { key, identity, label };
 }

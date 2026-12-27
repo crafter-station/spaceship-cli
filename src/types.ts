@@ -6,11 +6,7 @@ export type LifecycleStatus = "creating" | "registered" | "grace1" | "grace2" | 
 export type VerificationStatus = "verification" | "success" | "failed";
 export type TransferStatus = "pending" | "completed" | "cancelled";
 export type AvailabilityStatus =
-  | "available"
-  | "taken"
-  | "invalidDomainName"
-  | "tldNotSupported"
-  | "unexpectedError";
+  "available" | "taken" | "invalidDomainName" | "tldNotSupported" | "unexpectedError";
 export type AsyncStatus = "pending" | "failed" | "success";
 
 /** Only client-side EPP statuses are exposed; clientTransferProhibited is the lock. */

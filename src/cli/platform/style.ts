@@ -22,8 +22,7 @@
 
 import { shouldColor } from "./detect.js";
 
-const wrap = (code: string, text: string): string =>
-  shouldColor() ? `\x1b[${code}m${text}\x1b[0m` : text;
+const wrap = (code: string, text: string): string => (shouldColor() ? `\x1b[${code}m${text}\x1b[0m` : text);
 
 // Attributes.
 export const bold = (t: string): string => wrap("1", t);

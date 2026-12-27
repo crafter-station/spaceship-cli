@@ -70,9 +70,7 @@ export function emitNextSteps(steps: NextStep[], opts: EmitOptions = {}): void {
 
   if (mode === "json") {
     for (const step of steps) {
-      process.stderr.write(
-        `${JSON.stringify({ type: "next-step", ...step })}\n`,
-      );
+      process.stderr.write(`${JSON.stringify({ type: "next-step", ...step })}\n`);
     }
     return;
   }
@@ -91,4 +89,3 @@ export function emitNextSteps(steps: NextStep[], opts: EmitOptions = {}): void {
 
   process.stderr.write("\n");
 }
-

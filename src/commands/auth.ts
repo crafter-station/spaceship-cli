@@ -28,14 +28,18 @@ const line = (text: string): void => {
 
 /** Masked for display: enough to recognise the key, not enough to use it. */
 const maskKey = (key: string): string =>
-  key.length <= 8 ? "•".repeat(key.length) : `${key.slice(0, 4)}${"•".repeat(key.length - 8)}${key.slice(-4)}`;
+  key.length <= 8
+    ? "•".repeat(key.length)
+    : `${key.slice(0, 4)}${"•".repeat(key.length - 8)}${key.slice(-4)}`;
 
 /** The flag to repeat so the next command lands on the same profile. */
 const profileFlag = (profile: ProfileSelection): string =>
   profile.source === "flag" ? ` --profile ${profile.name}` : "";
 
 const describeProfile = (profile: ProfileSelection): string =>
-  profile.source === "default" ? profile.name : `${profile.name} ${muted(`(${describeProfileSource(profile.source)})`)}`;
+  profile.source === "default"
+    ? profile.name
+    : `${profile.name} ${muted(`(${describeProfileSource(profile.source)})`)}`;
 
 // ----------------------------------------------------------------- commands
 
@@ -104,10 +108,21 @@ export async function authLogin(
     {
       nextSteps: [
         verified.scoped
-          ? { command: "spaceship schema --json", reason: "This key has no domains:read; each operation lists the scope it needs" }
-          : { command: `spaceship domains list${profileFlag(profile)}`, reason: "See what the account holds" },
+          ? {
+              command: "spaceship schema --json",
+              reason: "This key has no domains:read; each operation lists the scope it needs",
+            }
+          : {
+              command: `spaceship domains list${profileFlag(profile)}`,
+              reason: "See what the account holds",
+            },
         ...(profile.source === "flag"
-          ? [{ command: `spaceship auth use ${profile.name}`, reason: "Make it the default for every command" }]
+          ? [
+              {
+                command: `spaceship auth use ${profile.name}`,
+                reason: "Make it the default for every command",
+              },
+            ]
           : []),
       ],
     },

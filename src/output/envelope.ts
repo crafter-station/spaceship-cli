@@ -3,7 +3,14 @@ import { detectMode } from "../cli/agent/json-mode.js";
 import type { EmitOptions } from "../cli/platform/detect.js";
 import { AppError } from "../cli/foundation/error-map.js";
 import { danger, dim, muted, warn } from "../cli/platform/style.js";
-import { CONTRACT_VERSION, EXIT, type Envelope, type ExitCode, type NextStep, type RateLimitState } from "../contract.js";
+import {
+  CONTRACT_VERSION,
+  EXIT,
+  type Envelope,
+  type ExitCode,
+  type NextStep,
+  type RateLimitState,
+} from "../contract.js";
 
 /**
  * One envelope per command on stdout. cligentic's `emit` splits arrays into

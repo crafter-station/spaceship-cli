@@ -47,11 +47,7 @@ export type WriteOptions = {
  *   4. On Windows: unlink target if it exists (rename doesn't overwrite)
  *   5. rename .tmp to target (atomic on POSIX)
  */
-export function atomicWrite(
-  filePath: string,
-  content: string | Buffer,
-  options: WriteOptions = {},
-): void {
+export function atomicWrite(filePath: string, content: string | Buffer, options: WriteOptions = {}): void {
   const { mode = 0o644, encoding = "utf8" } = options;
   const dir = dirname(filePath);
   const tmpPath = join(dir, `.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`);
@@ -79,10 +75,6 @@ export function atomicWrite(
  * Convenience: atomically write a JSON-serializable value with 2-space
  * indentation and a trailing newline. Common pattern for config/session files.
  */
-export function atomicWriteJson(
-  filePath: string,
-  value: unknown,
-  options: WriteOptions = {},
-): void {
+export function atomicWriteJson(filePath: string, value: unknown, options: WriteOptions = {}): void {
   atomicWrite(filePath, `${JSON.stringify(value, null, 2)}\n`, options);
 }

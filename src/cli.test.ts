@@ -27,9 +27,7 @@ describe("command wiring", () => {
   });
 
   test("money and domain-loss operations are all T3", () => {
-    const risky = OPERATIONS.filter(
-      (op) => op.path.includes("sellerhub") && op.method !== "GET",
-    );
+    const risky = OPERATIONS.filter((op) => op.path.includes("sellerhub") && op.method !== "GET");
     expect(risky.every((op) => op.tier === "T3")).toBe(true);
     expect(OPERATIONS.find((op) => op.command === "domains delete")?.tier).toBe("T3");
   });

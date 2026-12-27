@@ -27,9 +27,7 @@ function paintTier(tier: Tier): string {
 }
 
 export function runSchema(ctx: EmitContext, args: { tier?: string }): ExitCode {
-  const filtered = args.tier
-    ? OPERATIONS.filter((op) => op.tier === args.tier?.toUpperCase())
-    : OPERATIONS;
+  const filtered = args.tier ? OPERATIONS.filter((op) => op.tier === args.tier?.toUpperCase()) : OPERATIONS;
 
   const payload = {
     contractVersion: CONTRACT_VERSION,

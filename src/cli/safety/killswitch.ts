@@ -72,10 +72,7 @@ export function getKillswitchState(appHome: string): KillswitchState {
  */
 export function turnKillswitchOn(appHome: string, reason = "manual"): void {
   mkdirSync(appHome, { recursive: true });
-  writeFileSync(
-    getPath(appHome),
-    JSON.stringify({ reason, at: new Date().toISOString() }, null, 2),
-  );
+  writeFileSync(getPath(appHome), JSON.stringify({ reason, at: new Date().toISOString() }, null, 2));
 }
 
 /**

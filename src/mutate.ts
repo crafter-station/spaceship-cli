@@ -61,7 +61,9 @@ function renderPreview<T>(mutation: Mutation<T>, willApply: boolean, account?: s
   line(`  ${dim("request".padEnd(14))} ${muted(`${mutation.method} ${mutation.path}`)}`);
   if (mutation.body !== undefined) {
     const encoded = JSON.stringify(mutation.body);
-    line(`  ${dim("body".padEnd(14))} ${muted(encoded.length > 160 ? `${encoded.slice(0, 157)}...` : encoded)}`);
+    line(
+      `  ${dim("body".padEnd(14))} ${muted(encoded.length > 160 ? `${encoded.slice(0, 157)}...` : encoded)}`,
+    );
   }
   if (mutation.warning) line(`  ${danger(mutation.warning)}`);
   line("");
@@ -146,9 +148,7 @@ export async function runMutation<T>(
           {
             requestId,
             rateLimit: response.rateLimit,
-            nextSteps: [
-              { command: `spaceship ops get ${operationId}`, reason: "Check whether it finished" },
-            ],
+            nextSteps: [{ command: `spaceship ops get ${operationId}`, reason: "Check whether it finished" }],
           },
           () => {
             line(`\n${warn("accepted")}  ${bold(mutation.target)} ${muted(mutation.summary)}`);

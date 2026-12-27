@@ -26,10 +26,7 @@ export type ConfigFile<T> = {
  *
  * Returns the defaults if no config file exists (never throws for missing file).
  */
-export function loadConfig<T extends Record<string, unknown>>(
-  configDir: string,
-  profile?: string,
-): T {
+export function loadConfig<T extends Record<string, unknown>>(configDir: string, profile?: string): T {
   const filePath = join(configDir, "config.json");
 
   let file: ConfigFile<T> = {};
@@ -42,9 +39,7 @@ export function loadConfig<T extends Record<string, unknown>>(
   }
 
   const defaults = (file.defaults ?? {}) as T;
-  const profileOverrides = profile && file.profiles?.[profile]
-    ? file.profiles[profile]
-    : {};
+  const profileOverrides = profile && file.profiles?.[profile] ? file.profiles[profile] : {};
 
   return { ...defaults, ...profileOverrides } as T;
 }

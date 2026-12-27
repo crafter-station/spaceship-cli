@@ -64,7 +64,13 @@ export async function domainsAutorenew(
   args: Args,
 ): Promise<ExitCode> {
   const domain = need(args._[2], "a domain name", "spaceship domains autorenew example.com --on --apply");
-  const isEnabled = toggle(args, "on", "off", "auto-renew", "spaceship domains autorenew example.com --on --apply");
+  const isEnabled = toggle(
+    args,
+    "on",
+    "off",
+    "auto-renew",
+    "spaceship domains autorenew example.com --on --apply",
+  );
   return runMutation(ctx, client, flags, {
     command: "domains autorenew",
     trust: "T1",
@@ -85,7 +91,13 @@ export async function transferLock(
   args: Args,
 ): Promise<ExitCode> {
   const domain = need(args._[2], "a domain name", "spaceship transfer lock example.com --on --apply");
-  const isLocked = toggle(args, "on", "off", "the transfer lock", "spaceship transfer lock example.com --on --apply");
+  const isLocked = toggle(
+    args,
+    "on",
+    "off",
+    "the transfer lock",
+    "spaceship transfer lock example.com --on --apply",
+  );
   return runMutation(ctx, client, flags, {
     command: "transfer lock",
     trust: "T1",
@@ -94,7 +106,9 @@ export async function transferLock(
     path: `/v1/domains/${encodeURIComponent(domain)}/transfer/lock`,
     body: { isLocked },
     summary: `${isLocked ? "lock" : "unlock"} transfers`,
-    warning: isLocked ? undefined : "An unlocked domain can be transferred away by anyone holding the auth code.",
+    warning: isLocked
+      ? undefined
+      : "An unlocked domain can be transferred away by anyone holding the auth code.",
     render: applied(domain, `transfers are now ${isLocked ? "locked" : "unlocked"}`),
   });
 }
@@ -105,7 +119,11 @@ export async function domainsPrivacy(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const domain = need(args._[2], "a domain name", "spaceship domains privacy example.com --level high --apply");
+  const domain = need(
+    args._[2],
+    "a domain name",
+    "spaceship domains privacy example.com --level high --apply",
+  );
   const level = String(args.level ?? "");
   if (level !== "high" && level !== "public") {
     throw new AppError("usage", {
@@ -131,7 +149,10 @@ export async function domainsPrivacy(
     path: `/v1/domains/${encodeURIComponent(domain)}/privacy/preference`,
     body: { privacyLevel: level, userConsent: true },
     summary: `set WHOIS privacy to ${level}`,
-    warning: level === "public" ? "Public WHOIS exposes the registrant's name, address, email and phone." : undefined,
+    warning:
+      level === "public"
+        ? "Public WHOIS exposes the registrant's name, address, email and phone."
+        : undefined,
     render: applied(domain, `WHOIS privacy is now ${level}`),
   });
 }
@@ -142,7 +163,11 @@ export async function domainsEmailProtection(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const domain = need(args._[2], "a domain name", "spaceship domains email-protection example.com --on --apply");
+  const domain = need(
+    args._[2],
+    "a domain name",
+    "spaceship domains email-protection example.com --on --apply",
+  );
   const contactForm = toggle(
     args,
     "on",
@@ -168,7 +193,11 @@ export async function domainsNameservers(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const domain = need(args._[2], "a domain name", "spaceship domains nameservers example.com --host ns1.example.com --apply");
+  const domain = need(
+    args._[2],
+    "a domain name",
+    "spaceship domains nameservers example.com --host ns1.example.com --apply",
+  );
   const hosts = args._.slice(3).concat(
     typeof args.host === "string" ? [args.host] : Array.isArray(args.host) ? (args.host as string[]) : [],
   );
@@ -189,7 +218,9 @@ export async function domainsNameservers(
     method: "PUT",
     path: `/v1/domains/${encodeURIComponent(domain)}/nameservers`,
     body: basic ? { provider: "basic" } : { provider: "custom", hosts },
-    summary: basic ? "use Spaceship's basic nameservers" : `point at ${hosts.length} custom nameserver${hosts.length === 1 ? "" : "s"}`,
+    summary: basic
+      ? "use Spaceship's basic nameservers"
+      : `point at ${hosts.length} custom nameserver${hosts.length === 1 ? "" : "s"}`,
     details: basic ? undefined : { hosts: hosts.join(", ") },
     warning: "Changing nameservers moves DNS resolution; existing records on the old provider stop applying.",
     render: applied(domain, basic ? "now on basic nameservers" : `now pointing at ${hosts.join(", ")}`),
@@ -202,7 +233,11 @@ export async function domainsContacts(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const domain = need(args._[2], "a domain name", "spaceship domains contacts example.com --registrant <id> --apply");
+  const domain = need(
+    args._[2],
+    "a domain name",
+    "spaceship domains contacts example.com --registrant <id> --apply",
+  );
   const registrant = need(
     typeof args.registrant === "string" ? args.registrant : undefined,
     "a registrant contact id",
@@ -230,7 +265,11 @@ export async function domainsContacts(
 /** `type name value` is the shape every registrar UI uses, so the CLI matches it. */
 function parseRecord(args: Args): DnsRecord {
   const [, , , type, name, value] = args._;
-  const kind = need(type, "a record type", "spaceship dns set example.com A www 76.76.21.21 --apply").toUpperCase();
+  const kind = need(
+    type,
+    "a record type",
+    "spaceship dns set example.com A www 76.76.21.21 --apply",
+  ).toUpperCase();
   const host = need(name, "a record name", "spaceship dns set example.com A www 76.76.21.21 --apply");
   const ttl = args.ttl === undefined ? undefined : Number(args.ttl);
 
@@ -283,8 +322,14 @@ export async function dnsSet(
     // switches off the API's own conflict checker.
     body: { force, items: [record] },
     summary: `add or update one ${record.type} record`,
-    details: { name: record.name, value: record.address ?? record.cname ?? record.exchange ?? record.target ?? record.value ?? "", ttl: record.ttl ?? "default" },
-    warning: force ? "--force turns off Spaceship's conflict checker; conflicting records will be overwritten." : undefined,
+    details: {
+      name: record.name,
+      value: record.address ?? record.cname ?? record.exchange ?? record.target ?? record.value ?? "",
+      ttl: record.ttl ?? "default",
+    },
+    warning: force
+      ? "--force turns off Spaceship's conflict checker; conflicting records will be overwritten."
+      : undefined,
     nextSteps: () => [{ command: `spaceship dns list ${domain}`, reason: "Confirm the record landed" }],
     render: applied(domain, `${record.type} ${record.name} saved`),
   });
@@ -364,8 +409,16 @@ export async function nsSet(
   flags: MutateFlags,
   args: Args,
 ): Promise<ExitCode> {
-  const domain = need(args._[2], "a domain name", "spaceship ns set example.com ns1.example.com 1.2.3.4 --apply");
-  const host = need(args._[3], "a nameserver host", "spaceship ns set example.com ns1.example.com 1.2.3.4 --apply");
+  const domain = need(
+    args._[2],
+    "a domain name",
+    "spaceship ns set example.com ns1.example.com 1.2.3.4 --apply",
+  );
+  const host = need(
+    args._[3],
+    "a nameserver host",
+    "spaceship ns set example.com ns1.example.com 1.2.3.4 --apply",
+  );
   const ips = args._.slice(4);
   if (ips.length === 0) {
     throw new AppError("usage", {
@@ -393,7 +446,11 @@ export async function nsDelete(
   args: Args,
 ): Promise<ExitCode> {
   const domain = need(args._[2], "a domain name", "spaceship ns delete example.com ns1.example.com --apply");
-  const host = need(args._[3], "a nameserver host", "spaceship ns delete example.com ns1.example.com --apply");
+  const host = need(
+    args._[3],
+    "a nameserver host",
+    "spaceship ns delete example.com ns1.example.com --apply",
+  );
   return runMutation(ctx, client, flags, {
     command: "ns delete",
     trust: "T2",
@@ -426,7 +483,15 @@ const CONTACT_FIELDS = [
   "taxNumber",
 ] as const;
 
-const REQUIRED_CONTACT_FIELDS = ["firstName", "lastName", "email", "address1", "city", "country", "phone"] as const;
+const REQUIRED_CONTACT_FIELDS = [
+  "firstName",
+  "lastName",
+  "email",
+  "address1",
+  "city",
+  "country",
+  "phone",
+] as const;
 
 /** Accepts --first-name as well as --firstName, since both read naturally. */
 const flagFor = (field: string): string => field.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -460,7 +525,11 @@ export async function contactsSave(
     path: "/v1/contacts",
     body,
     summary: "save a contact profile",
-    details: { name: `${body.firstName} ${body.lastName}`, email: body.email ?? "", country: body.country ?? "" },
+    details: {
+      name: `${body.firstName} ${body.lastName}`,
+      email: body.email ?? "",
+      country: body.country ?? "",
+    },
     nextSteps: (result) => {
       const id = (result as { contactId?: string } | null)?.contactId;
       return id ? [{ command: `spaceship contacts get ${id}`, reason: "Read the saved contact back" }] : [];
@@ -468,7 +537,8 @@ export async function contactsSave(
     render: (result) => {
       const id = (result as { contactId?: string } | null)?.contactId;
       line(`\n${ok("saved")}  ${bold(id ?? "contact")}\n`);
-      if (id) line(`  ${dim("use this id")} spaceship domains contacts <domain> --registrant ${id} --apply\n`);
+      if (id)
+        line(`  ${dim("use this id")} spaceship domains contacts <domain> --registrant ${id} --apply\n`);
     },
   });
 }

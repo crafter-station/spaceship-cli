@@ -35,8 +35,7 @@ type ProblemDetails = {
   errors?: { field?: string; details?: string }[];
 };
 
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 function readRateLimit(headers: Headers): RateLimitState | null {
   const limit = headers.get("x-ratelimit-limit");
@@ -189,7 +188,10 @@ export class SpaceshipClient {
       await sleep(retryDelayMs(response.headers, attempt));
     }
 
-    throw lastError ?? new AppError("runtime", { name: "Unreachable", human: "Retry loop ended without a result." });
+    throw (
+      lastError ??
+      new AppError("runtime", { name: "Unreachable", human: "Retry loop ended without a result." })
+    );
   }
 
   get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<ApiResponse<T>> {
